@@ -1349,7 +1349,12 @@ def draft(request, pk):
             return with_agent(pending_res, "Orchestrator Agent")
 
     if request.data.get("provider") == "gemini":
-        return with_agent(execute_gemini_intent(business, role, text, lang_param or ("hi-IN" if hindi else "en-IN"), previous, credit_ctx, hindi), "Gemini Orchestrator")
+        from .cloud import ProviderUnavailable, api_key
+        api_key("GEMINI_API_KEY")
+        try:
+            return with_agent(execute_gemini_intent(business, role, text, lang_param or ("hi-IN" if hindi else "en-IN"), previous, credit_ctx, hindi), "Gemini Orchestrator")
+        except ProviderUnavailable:
+            pass
 
     question = " ".join(normalize_numbers(text).split())
 
