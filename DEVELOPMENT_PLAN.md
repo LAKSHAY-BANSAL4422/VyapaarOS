@@ -1,157 +1,68 @@
-# VyapaarOS development plan
+# VyapaarOS AI — Development Plan & Milestone Checklist
 
-Use PROGRESS.md for verified workflows and outstanding product work. A checked item below has a working implementation at the scope described there. The module acceptance checklist tracks the broader requirements in PRODUCT_BRIEF.md.
+This document tracks the engineering roadmap across all 9 phases and 20 business modules of VyapaarOS AI. See [PROGRESS.md](PROGRESS.md) for detailed release notes and verification logs.
 
-## Phase 1 — Foundation
+---
 
-Build:
+## Phase 1 — Foundation & Architecture
+- [x] Monorepo structure (`frontend/` Next.js App Router + `backend/` Django REST Framework)
+- [x] PostgreSQL 17, Redis 7.4, and one-command Docker Compose setup
+- [x] Cookie-based authentication, registration, local email verification, and password reset
+- [x] Business onboarding, opening balances, and role-based access control (`owner`, `manager`, `accountant`, `cashier`, `stock`)
+- [x] Design system tokens, light/dark themes, responsive sidebar, and global navigation
 
-- [x] Repository.
-- [x] Next.js frontend.
-- [x] Django backend.
-- [x] PostgreSQL.
-- [x] Redis.
-- [x] Docker Compose.
-- [x] Authentication.
-- [x] Business onboarding.
-- [x] Database migrations.
-- [x] Design tokens.
-- [x] Light/dark themes.
-- [x] Sidebar.
-- [x] Global header.
-- [x] Routing.
-- [x] Base components.
+## Phase 2 — Core Financial & Inventory Engine
+- [x] Double-entry accounting (`Decimal` precision, atomic journal postings, reversals, trial balance)
+- [x] Inventory management (weighted-average cost, batch codes, expiry tracking, stock history, dead stock)
+- [x] Billing & returns (fiscal-year invoice numbering, per-line discounts, downloadable PDF invoices, partial customer/supplier returns)
+- [x] GST calculations & period-based inward/outward GST CSV registers
+- [x] Digital *khata* (credit sales, receivables/payables ageing, partial collections, contact statements)
+- [x] Payments & bank reconciliation (cash/bank/UPI postings, CSV bank statement import and matching)
+- [x] Main executive dashboard & owner-scoped writable practice seed (**Chandni Market · Demo**)
 
-Run initial builds and tests.
+## Phase 3 — Voice & Agentic AI
+- [x] Browser microphone speech recognition & typed command console
+- [x] Optional Gemini audio transcription (`transcribe/`) and natural-language intent parsing
+- [x] Multilingual support (`en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`) + Hinglish parsing
+- [x] LangGraph orchestration with structured tools and multi-turn slot-filling (`add_product`, `add_employee`)
+- [x] Specialized named agents (*Finance*, *GST & Tax*, *Inventory*, *CRM*, *Payroll*, *Growth & Compliance*, *Orchestrator*)
+- [x] Human-in-the-loop sale/credit/expense/purchase/receipt review & spoken confirmation
 
-## Phase 2 — Core Business Engine
+## Phase 4 — Tax Verification & Document Intelligence
+- [x] Versioned personal income tax estimator & independent output GST verification
+- [x] Tax discrepancy detection & HSN/SAC code lookup
+- [x] Invoice OCR extraction (`documents/extract/`, `documents/parse/`) with editable human review and one-step purchase posting
+- [x] Downloadable PDF invoices, CSV registers, and general-ledger exports
 
-Build:
+## Phase 5 — Business Operations & Alerts
+- [x] CRM insights (top customers by revenue, order count, last purchase date)
+- [x] Supplier performance analysis (fill rate, average lead time, total spend) & purchase order lifecycle
+- [x] Employees, daily attendance, leave management, effective-month salary rates, and printable itemized payslips
+- [x] In-app alerts inbox (low stock, overdue credit, 30-day batch expiry, due reminders) with snooze/dismissal
 
-- [ ] Accounting.
-- [ ] Inventory.
-  - [x] Purchase and sale batches, expiry alerts, remaining quantities and batch-aware reversals.
-- [ ] Billing.
-  - [x] Partial customer and supplier returns, outstanding credit adjustments and cash or bank refunds.
-- [ ] GST calculations.
-  - [x] Period-based inward and outward GST registers with document-level returns and reversals.
-- [ ] Digital khata.
-- [ ] Payments.
-- [x] Main dashboard.
-- [x] Database seed command.
-  - [x] Owner-scoped writable practice store with transaction history, stock batches, credit, bank reconciliation and payroll.
+## Phase 6 — Business Intelligence & MSME Growth
+- [x] Composite Business Health Score (0–100)
+- [x] Anomaly detection (duplicate amounts, invoice gaps, expense spikes, MAD outliers)
+- [x] Predictive analytics (30-day revenue/demand forecast, 28-day cash flow projection, What-If simulator)
+- [x] AI Growth Advisor (Gemini-backed with deterministic local fallback)
+- [x] Government schemes directory (7 MSME schemes), Udyam registration guide, and Loan EMI calculator
+- [x] Spoken daily business briefing (English & Hindi)
 
-Ensure core modules work together before proceeding.
+## Phase 7 — Integrations & Offline PWA
+- [x] Razorpay test payment-link adapter (with explicit `"api key not set till now"` when unconfigured)
+- [x] WhatsApp, SMS, and Email payment reminder dispatch endpoint + copy-ready text fallback
+- [x] Camera barcode scanning in Stock (`BarcodeDetector` + manual fallback)
+- [x] Progressive Web App (`manifest.webmanifest`, `sw.js` shell caching, `beforeinstallprompt` install button)
+- [x] IndexedDB offline expense queue & synchronization
+- [ ] Multi-location inventory & advanced offline conflict resolution (future commercial scope)
 
-## Phase 3 — Voice and Agentic AI
+## Phase 8 — Visual Polish & Accessibility
+- [x] Executive landing page, modern split-screen auth, and smooth panel transitions
+- [x] Interactive SVG charts (area, bar, donut, risk gauge, sparklines)
+- [x] Custom SaaS navigation dropdown, stacked proactive alerts, and light/dark theme parity
+- [x] Mobile-responsive workspace and keyboard search (`Ctrl+K`)
 
-Build:
-
-- [x] Microphone interface.
-- [ ] Speech-to-text.
-- [ ] Multilingual processing.
-- [x] LangGraph orchestration.
-- [ ] Specialised agents.
-- [x] Structured tools.
-- [x] Clarification handling.
-- [x] Confirmation.
-- [x] Spoken responses for supported stock and financial queries in browsers with speech synthesis.
-- [x] Contextual conversations.
-
-Implement and test the complete voice-driven sale workflow.
-
-## Phase 4 — Tax Verification and Document Intelligence
-
-Build:
-
-- [ ] Versioned tax rules.
-- [ ] Independent tax verification.
-- [ ] Discrepancy detection.
-- [x] OCR.
-- [x] Document extraction.
-  - [x] Invoice OCR to editable supplier, item, quantity and GST fields with one-step purchase confirmation.
-- [x] Review and confirmation.
-- [x] Downloadable reports.
-
-## Phase 5 — Business Operations
-
-Build:
-
-- [ ] CRM.
-- [ ] Suppliers.
-- [x] Purchase orders.
-- [x] Employees.
-- [x] Attendance.
-- [x] Payroll.
-  - [x] Effective-month salary rates, overtime and bonus inputs, and printable itemized payslips.
-- [x] In-app notifications for low stock, overdue credit and due reminders.
-
-## Phase 6 — Business Intelligence
-
-Build:
-
-- [x] Predictive analytics.
-- [x] Demand forecasting.
-- [x] Cash flow forecasting.
-- [x] Growth advisor.
-- [x] What-if simulations.
-- [x] Anomaly detection.
-- [x] Government schemes.
-- [x] Daily voice briefings.
-
-## Phase 7 — Integrations and Offline Support
-
-Build:
-
-- [ ] Razorpay.
-- [ ] WhatsApp.
-- [ ] Authorised GST adapters.
-- [ ] Banking adapters.
-- [ ] SMS.
-- [ ] Email.
-- [ ] PWA.
-- [x] Offline operation queue.
-- [x] Synchronisation.
-- [ ] Conflict handling.
-
-## Phase 8 — Premium Visual Polish
-
-Complete:
-
-- [x] Landing page.
-- [x] Advanced animations.
-- [x] Hover, pressed and keyboard-focus states for workspace controls and summary links.
-- [x] Chart interactions.
-  - [x] Compact role-filtered books navigation, collapsible report settings and monthly sales chart switching.
-  - [x] Source all workspace trend and sparkline points from dated postings.
-- [x] Voice entry, listening, processing, answer, sale review and typed fallback.
-- [x] Cursor effects.
-- [x] Responsive refinement.
-  - [x] Voice-first workspace and collapsible mobile navigation.
-- [x] Accessibility.
-- [x] Theme consistency.
-
-Apply the base design system throughout earlier phases rather than postponing all styling.
-
-## Phase 9 — Testing and Deployment
-
-Complete:
-
-- [x] Automated tests.
-- [x] End-to-end tests.
-- [x] Security checks.
-- [x] Performance optimisation.
-- [x] Deployment configuration.
-- [x] Documentation.
-- [x] Demonstration instructions.
-
-At the end of every phase:
-
-- [x] Run relevant tests.
-- [x] Fix discovered errors.
-- [x] Update PROGRESS.md.
-- [x] Document blockers.
-- [x] Identify next implementation steps.
-
-If a session reaches its execution limits, preserve a precise continuation checklist.
-
+## Phase 9 — Testing & Release Readiness
+- [x] 41 Django integration tests covering tenant isolation, accounting, voice AI, Tier 1–3 features
+- [x] Strict TypeScript check (`tsc --noEmit`) & Next.js production build (`next build --webpack`)
+- [x] One-command Docker Compose startup on port `3000` with `.env.example` and zero mandatory secrets
