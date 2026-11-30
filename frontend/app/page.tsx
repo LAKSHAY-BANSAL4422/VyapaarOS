@@ -54,13 +54,13 @@ export default function Home() {
 
         <aside className="store-preview sound-surface">
           <span className="sound-label">
-            <Mic size={16} /> Fictional kirana store preview
+            <Mic size={16} /> Voice-First AI Operating System
           </span>
-          <h2>Inside a<br />kirana store.</h2>
+          <h2>Speak. Manage.<br />Grow.</h2>
           <Waveform />
-          <Link className="light-button" href="/demo">
+          <Link className="light-button" href="/register">
             <Keyboard size={16} />
-            <span>Explore demo store</span>
+            <span>Launch your workspace</span>
             <ArrowRight size={15} />
           </Link>
         </aside>
