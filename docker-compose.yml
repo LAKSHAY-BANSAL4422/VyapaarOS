@@ -1,0 +1,86 @@
+name: vyapaaros
+x-app: &app
+  image: vyapaaros-backend:dev
+  build: ./backend
+  volumes:
+    - ./backend:/app
+  environment:
+    POSTGRES_DB: ${POSTGRES_DB:-vyapaaros}
+    POSTGRES_USER: ${POSTGRES_USER:-vyapaaros}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    REDIS_URL: redis://redis:6379/0
+    WEB_PORT: ${WEB_PORT:-3000}
+    WATCHFILES_FORCE_POLLING: "true"
+    RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    GOOGLE_VISION_API_KEY: ${GOOGLE_VISION_API_KEY:-}
+    RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+    RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+x-health: &health
+  interval: 10s
+  timeout: 5s
+  retries: 12
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vyapaaros}
+      POSTGRES_USER: ${POSTGRES_USER:-vyapaaros}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+  redis:
+    image: redis:7.4-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      <<: *health
+      test: ["CMD", "redis-cli", "ping"]
+  api:
+    <<: *app
+    command: sh -ec 'python manage.py migrate --noinput && python manage.py seed_demo && exec uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload'
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/', timeout=3)"]
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      WATCHPACK_POLLING: "1000"
+    volumes:
+      - ./frontend/app:/app/app
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      start_period: 60s
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  worker:
+    <<: *app
+    profiles: [jobs]
+    depends_on:
+      api: {condition: service_healthy}
+    command: celery -A config.jobs worker --concurrency=1 --loglevel=INFO
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "celery -A config.jobs inspect ping -d celery@$$HOSTNAME --timeout=3 | grep -q pong"]
+  beat:
+    <<: *app
+    profiles: [jobs]
+    depends_on:
+      worker: {condition: service_healthy}
+    command: celery -A config.jobs beat --schedule=/tmp/beat --loglevel=INFO
+volumes:
+  pgdata:
+  redisdata:

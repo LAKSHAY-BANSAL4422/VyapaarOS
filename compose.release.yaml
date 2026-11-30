@@ -1,0 +1,20 @@
+# Combine with docker-compose.yml. Configure a trusted TLS proxy before external access.
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a private database password}
+  api:
+    volumes: !reset []
+    command: sh -ec 'python manage.py migrate --noinput && exec uvicorn config.asgi:application --host 0.0.0.0 --port 8000'
+    environment:
+      DJANGO_SETTINGS_MODULE: config.production
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set the release signing secret}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set the HTTPS application origin}
+      SMTP_HOST: ${SMTP_HOST:?Set the SMTP host}
+      SMTP_USER: ${SMTP_USER:?Set the SMTP user}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Set the SMTP credential}
+      MAIL_FROM: ${MAIL_FROM:?Set the sender address}
+  web:
+    build:
+      target: production
+    volumes: !reset []

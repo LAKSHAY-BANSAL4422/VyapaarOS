@@ -1,0 +1,17 @@
+name: Foundation
+on: [push, pull_request]
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait --wait-timeout 180
+      - run: docker compose exec -T api python manage.py makemigrations --check --dry-run
+      - run: docker compose exec -T api python manage.py test
+      - run: docker compose run --rm --no-deps web npm run typecheck
+      - run: docker compose run --rm --no-deps web npm run build
+      - if: failure()
+        run: docker compose logs --tail=75
+      - if: always()
+        run: docker compose down
