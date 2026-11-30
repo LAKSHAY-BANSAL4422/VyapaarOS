@@ -3,11 +3,12 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import Print from "./print";
 import ReturnForm from "./return-form";
+import { API_INTERNAL_URL } from "../../../../../api-url";
 
 export default async function Page({params}:{params:Promise<{id:string;entry:string}>}){
   const {id,entry}=await params;
   if(!/^\d+$/.test(id)||!/^\d+$/.test(entry))notFound();
-  const response=await fetch("http://api:8000/api/books/"+id+"/documents/"+entry+"/",{cache:"no-store",headers:{cookie:(await cookies()).toString()}});
+  const response=await fetch(`${API_INTERNAL_URL}/api/books/${id}/documents/${entry}/`,{cache:"no-store",headers:{cookie:(await cookies()).toString()}});
   if(response.status===403)redirect("/workspace");
   if(response.status===404)notFound();
   if(!response.ok)throw new Error("Unable to load document");

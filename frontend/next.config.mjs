@@ -12,6 +12,7 @@ export default {
     }));
   },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: "http://api:8000/api/:path*/" }];
+    const apiUrl = (process.env.API_INTERNAL_URL || "http://api:8000").replace(/\/+$/, "");
+    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*/` }];
   },
 };

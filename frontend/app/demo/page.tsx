@@ -2,13 +2,14 @@ import Link from "next/link";
 import { ArrowRight, Store } from "lucide-react";
 import DemoVoice from "./voice";
 import { DemoAnalytics } from "./demo-analytics";
+import { API_INTERNAL_URL } from "../api-url";
 
 export const dynamic = "force-dynamic";
 
 type Sale = { date: string; amount: string };
 
 export default async function Demo() {
-  const response = await fetch("http://api:8000/api/demo/", { cache: "no-store" });
+  const response = await fetch(`${API_INTERNAL_URL}/api/demo/`, { cache: "no-store" });
   if (!response.ok) throw new Error("Preview unavailable");
   const business: {
     name: string;

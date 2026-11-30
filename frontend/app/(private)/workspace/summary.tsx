@@ -42,8 +42,9 @@ const balances = [
 
 export default async function Summary({ id }: { id: number }) {
   const cookieHeader = (await cookies()).toString();
+  const { API_INTERNAL_URL } = await import("../../api-url");
 
-  const response = await fetch(`http://api:8000/api/books/${id}/overview/`, {
+  const response = await fetch(`${API_INTERNAL_URL}/api/books/${id}/overview/`, {
     cache: "no-store",
     headers: { cookie: cookieHeader },
   });
