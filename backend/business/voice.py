@@ -1130,14 +1130,19 @@ def handle_advice_or_schemes(business, question, hindi):
 def handle_receipt_command(business, role, question, hindi):
     """Return a receipt proposal: 'receipt 1000 from Rahul'."""
     match = re.fullmatch(
-        rf"(?:receipt|vasool|vasuli|वसूली|payment\s+received|paisa\s+aaya|paisa\s+mila)\s+(?:of\s+)?₹?\s*(\d+(?:\.\d{{1,2}})?)\s*{RUPEE_WORDS}?\s+(?:from|se|से)\s+(.+)",
+        rf"(?:receipt|received|got|collected|vasool|vasuli|वसूली|payment\s+received|paisa\s+aaya|paisa\s+mila)\s+(?:of\s+)?₹?\s*(?:{RUPEE_WORDS}\s+)?(\d+(?:\.\d{{1,2}})?)\s*{RUPEE_WORDS}?\s+(?:from|se|से)\s+(.+?)(?:\s+back)?",
         question, re.I,
     )
     if not match:
         match = re.fullmatch(
-            rf"(.+?)\s+(?:se|से)\s+₹?\s*(\d+(?:\.\d{{1,2}})?)\s*{RUPEE_WORDS}?\s+(?:vasool|vasuli|receipt|received|mila|मिला|aaya|आया|li)(?:\s+(?:kiya|karo|किया|करो|ki|की))?",
+            rf"(.+?)\s+(?:se|से)\s+₹?\s*(?:{RUPEE_WORDS}\s+)?(\d+(?:\.\d{{1,2}})?)\s*{RUPEE_WORDS}?\s+(?:vasool|vasuli|receipt|received|mila|मिला|aaya|आया|li)(?:\s+(?:kiya|karo|किया|करो|ki|की))?",
             question, re.I,
         )
+        if not match:
+            match = re.fullmatch(
+                rf"(.+?)\s+(?:has\s+|have\s+)?(?:given|gave|paid|returned|sent)\s+(?:me\s+|us\s+)?(?:₹|{RUPEE_WORDS})?\s*(\d+(?:\.\d{{1,2}})?)\s*{RUPEE_WORDS}?(?:\s+back)?",
+                question, re.I,
+            )
         if not match:
             return None
         customer_name, amount_str = match[1].strip(), match[2]
