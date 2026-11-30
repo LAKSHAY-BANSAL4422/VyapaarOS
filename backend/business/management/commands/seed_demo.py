@@ -7,7 +7,7 @@ from django.utils import timezone
 from business.models import Business, BusinessSetup
 from business.commerce import Operation, record
 from business.commerce_models import Contact, Entry, Product
-from business.practice import create_practice_business
+from business.practice import create_evaluator_demo, create_practice_business
 
 
 class Command(BaseCommand):
@@ -38,6 +38,7 @@ class Command(BaseCommand):
             "name": "Amba General Stores", "category": "Kirana store", "state": "Maharashtra"})
         Business.objects.select_for_update().get(pk=business.pk)
         if Entry.objects.filter(business=business).exists():
+            create_evaluator_demo()
             return
         BusinessSetup.objects.get_or_create(business=business,defaults={"owner_name":"Demo owner","address":"Fictional market",
             "constitution":"Sole proprietorship","currency":"INR","gst_registered":False,"fiscal_start_month":4,
@@ -56,3 +57,4 @@ class Command(BaseCommand):
                      lines=[{"product":tea.pk,"quantity":4+week%5,"unit_price":65+week}])
             if week%3:
                 add("receipt",date,reference=sale.pk,amount=str(sale.total),settlement="bank")
+        create_evaluator_demo()

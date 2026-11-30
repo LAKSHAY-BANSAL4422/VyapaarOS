@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 type Action = "register" | "login" | "logout";
@@ -7,6 +7,8 @@ export function BusinessForm({ action }: { action: Action }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [ready, setReady] = useState(false);
+  const userRef = useRef<HTMLInputElement>(null);
+  const passRef = useRef<HTMLInputElement>(null);
   useEffect(() => setReady(true), []);
   const auth = action === "login" || action === "register";
   const label = {login:"Sign in", register:"Create account", logout:"Sign out"}[action];
@@ -44,11 +46,18 @@ export function BusinessForm({ action }: { action: Action }) {
     }
   }
   return <form method="post" onSubmit={submit} className={auth?"auth-form":undefined}>{auth && <>
-    <label>Username<input name="username" autoComplete="username" placeholder="Enter your username" maxLength={150} required/></label>
-    <label>Password<input name="password" type="password" autoComplete={action === "register" ? "new-password":"current-password"} placeholder="Enter your password" required/></label>
+    <label>Username<input ref={userRef} name="username" autoComplete="username" placeholder="Enter your username" maxLength={150} required/></label>
+    <label>Password<input ref={passRef} name="password" type="password" autoComplete={action === "register" ? "new-password":"current-password"} placeholder="Enter your password" required/></label>
     {action === "register" && <small className="auth-hint">Use at least eight characters. Avoid common passwords.</small>}</>}
     {error && <p role="alert" className="auth-error">{error}</p>}
     <button className={action === "logout" ? "quiet":"button auth-submit"} disabled={!ready || pending}>{pending ? "Please wait…" : label}</button>
+    {action === "login" && <div className="notice" style={{marginTop:"0.75rem",fontSize:"0.86rem",display:"flex",justifyContent:"space-between",alignItems:"center",gap:"0.6rem",flexWrap:"wrap"}}>
+      <span><strong>Evaluator Demo:</strong> <code>evaluator</code> / <code>VyapaarDemo@2026</code></span>
+      <button type="button" className="secondary-button" style={{padding:"0.3rem 0.7rem",fontSize:"0.8rem"}} onClick={()=>{
+        if(userRef.current)userRef.current.value="evaluator";
+        if(passRef.current)passRef.current.value="VyapaarDemo@2026";
+      }}>Fill demo</button>
+    </div>}
     {auth && <div className="auth-links">
       {action === "login" && <Link href="/forgot-password">Forgot password?</Link>}
       <Link href={action === "login" ? "/register" : "/login"}>{action === "login" ? "Create an account":"Already registered? Sign in"}</Link>

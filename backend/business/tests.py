@@ -44,8 +44,9 @@ class FoundationTests(TestCase):
     def test_seed_idempotency(self):
         call_command("seed_demo")
         call_command("seed_demo")
-        self.assertEqual(Business.objects.count(), 1)
-        self.assertFalse(Business.objects.get().owner.has_usable_password())
+        self.assertEqual(Business.objects.filter(public_demo=True).count(), 1)
+        self.assertFalse(Business.objects.get(public_demo=True).owner.has_usable_password())
+        self.assertEqual(Business.objects.filter(owner__username="evaluator").count(), 1)
         self.assertEqual(self.api.get("/api/demo/").json()["name"], "Amba General Stores")
 
     def test_private_practice_seed_is_writable_isolated_and_repeatable(self):

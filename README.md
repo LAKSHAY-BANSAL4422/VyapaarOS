@@ -13,7 +13,11 @@ docker compose up --build --wait
 ```
 
 Open **[http://localhost:3000](http://localhost:3000)** in your browser:
-- Sign up for a private workspace and create your business, or explore the read-only public demo at `/demo`.
+- **Evaluator Demo Account (pre-seeded automatically on startup):**
+  - **Username:** `evaluator`
+  - **Password:** `VyapaarDemo@2026`
+  - Includes **Bharat Kirana & Wholesale · Demo** with **22 inventory items** (batches, expiry alerts, barcodes), **4 employees** (attendance & payroll), **10 weeks of sales/udhaar/expenses**, purchase orders, and full analytics.
+- Or sign up for a fresh private workspace and create your own business.
 - Optional cloud integrations (Gemini AI, Google Vision OCR, Razorpay test links, WhatsApp/SMS/Email reminders) are configured via `.env` (see [`.env.example`](.env.example)). Without keys, core workflows run locally and optional cloud actions display `"api key not set till now"`.
 
 ---
